@@ -30,13 +30,23 @@ export function GamePage({ id }: { id: string }) {
   const latest = useRef<Game>(undefined);
   latest.current = game;
   const show = useCallback((g: Game) => { latest.current = g; setGame(g); setReceived(performance.now()); }, []);
-  const load = useCallback(() => call<Game>("GET", `/games/${id}`).then((g) => { setError(undefined); show(g); }, setError), [id, show]);
+  // Une réponse peut être déjà périmée quand elle arrive : la dernière demande l'emporte, et on relit si du nouveau est venu entre-temps.
+  const asked = useRef(0), heard = useRef(0);
+  const load = useCallback(async () => {
+    const mine = ++asked.current;
+    try {
+      let g: Game, before: number;
+      do { before = heard.current; g = await call<Game>("GET", `/games/${id}`); } while (mine === asked.current && before !== heard.current);
+      if (mine === asked.current) { setError(undefined); show(g); }
+    } catch (e) { if (mine === asked.current) setError(e); }
+  }, [id, show]);
   useEffect(() => { void load(); }, [load]);
   useLive(`game:${id}`, (m) => {
     if (m.type === "watching" && m.topic === `game:${id}`) void load();
     if (m.game === id && m.type === "analysing") setProgress({ done: m.done, total: m.total });
     if (m.game === id && m.type === "analysed") { setProgress(undefined); void load(); }
     if (m.type !== "game" || m.game.id !== id) return;
+    heard.current++;
     const g = m.game as GameState, was = latest.current, last = m.last as Move | null;
     if (!was) return;
     // Un message suffit pour suivre ; s'il en manque un, on relit tout.

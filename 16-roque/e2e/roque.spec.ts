@@ -212,3 +212,19 @@ test("qui joue de passage garde ses parties en s'inscrivant", async ({ visitor }
   await a.getByRole("banner").getByRole("link", { name }).click();
   await expect(a.getByRole("link", { name: /0-1/ })).toContainText(name);
 });
+
+test("un coup joué pendant que la page se charge n'est pas perdu", async ({ visitor }) => {
+  const a = await visitor(), b = await visitor(), g = await table(a, b);
+  // La photo de la partie est prise tout de suite, mais n'arrive qu'après les coups.
+  let arrive = () => {};
+  const late = new Promise<void>((r) => { arrive = r; });
+  let photos = 0, watching = false;
+  await b.routeWebSocket(/\/api\/live/, (ws) => { const s = ws.connectToServer(); s.onMessage((m) => { if (String(m).includes('"watching"')) watching = true; ws.send(m); }); });
+  await b.route(`**/api/games/${g}`, async (route) => { const r = await route.fetch(); photos++; if (photos <= 2) await late; await route.fulfill({ response: r }); });
+  await b.reload({ waitUntil: "commit" });
+  await expect.poll(() => watching && photos >= 2).toBe(true);
+  await quickly(a, b, g, "e2e4 e7e5");
+  arrive();
+  await occupied(b, "e4", "pion blanc"); await occupied(b, "e5", "pion noir");
+  await expect(b.getByRole("button", { name: "Proposer la nulle" })).toBeVisible();
+});
