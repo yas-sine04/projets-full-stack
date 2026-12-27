@@ -95,4 +95,19 @@ class FormulaTest {
     assertThat(text("=1" + "+1".repeat(900))).isEqualTo("901");
     assertThat(text("=\"" + "a".repeat(1900))).isEqualTo("#SYNTAXE!");
   }
+
+  /** La place sur la pile dépend de la machine : on la réduit exprès. */
+  @Test
+  void uneTresLongueFormuleNEpuisePasLaPile() throws InterruptedException {
+    var seen = new java.util.ArrayList<String>();
+    var thread = new Thread(null, () -> {
+      seen.add(text("=1" + "+1".repeat(990)));
+      seen.add(text("=0" + "%".repeat(1900)));
+      seen.add(text("=1/0" + "+1".repeat(900)));
+      seen.add(text("=10-2-3%"));
+    }, "petite pile", 256 * 1024);
+    thread.start();
+    thread.join();
+    assertThat(seen).containsExactly("991", "0", "#DIV/0!", "7,97");
+  }
 }

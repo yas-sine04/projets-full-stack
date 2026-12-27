@@ -60,6 +60,16 @@ public final class Sheet {
       cost = 1 + points.size() + areas.stream().mapToLong(Area::size).sum();
     }
 
+    /** Une longue suite d'opérations s'emboîte par la gauche : on la descend sans récursion. */
+    private void spine(Expr expr) {
+      while (true) {
+        if (expr instanceof Expr.Binary b) { collect(b.right()); expr = b.left(); }
+        else if (expr instanceof Expr.Percent p) expr = p.operand();
+        else break;
+      }
+      collect(expr);
+    }
+
     private void collect(Expr expr) {
       switch (expr) {
         case Expr.Constant c -> {}
@@ -67,11 +77,8 @@ public final class Sheet {
         case Expr.Range r -> areas.add(r.area());
         case Expr.Negate n -> collect(n.operand());
         case Expr.Plus p -> collect(p.operand());
-        case Expr.Percent p -> collect(p.operand());
-        case Expr.Binary b -> {
-          collect(b.left());
-          collect(b.right());
-        }
+        case Expr.Percent p -> spine(p);
+        case Expr.Binary b -> spine(b);
         case Expr.Call c -> c.arguments().forEach(this::collect);
       }
     }

@@ -3,6 +3,7 @@ package fr.carreau.engine;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.math.MathContext;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -50,8 +51,8 @@ final class Evaluator {
       case Expr.Range r -> throw new Failure(Value.Err.VALUE);
       case Expr.Negate n -> number(num(n.operand()).negate());
       case Expr.Plus p -> number(num(p.operand()));
-      case Expr.Percent p -> number(num(p.operand()).movePointLeft(2));
-      case Expr.Binary b -> binary(b);
+      case Expr.Percent p -> chain(p);
+      case Expr.Binary b -> chain(b);
       case Expr.Call c -> c.function().apply(this, c.arguments());
     };
   }
@@ -65,8 +66,20 @@ final class Evaluator {
     return value;
   }
 
-  private Value binary(Expr.Binary b) {
-    var left = scalar(b.left());
+  /** 1+1+1… s'emboîte par la gauche, sur toute la longueur de la formule : on remonte la chaîne sans récursion, qui épuiserait la pile. */
+  private Value chain(Expr expr) {
+    var pending = new ArrayDeque<Expr>();
+    while (true) {
+      if (expr instanceof Expr.Binary b) { pending.push(b); expr = b.left(); }
+      else if (expr instanceof Expr.Percent p) { pending.push(p); expr = p.operand(); }
+      else break;
+    }
+    var value = scalar(expr);
+    for (var step : pending) value = check(step instanceof Expr.Binary b ? binary(b, value) : number(num(value).movePointLeft(2)));
+    return value;
+  }
+
+  private Value binary(Expr.Binary b, Value left) {
     var right = scalar(b.right());
     return switch (b.operator()) {
       case "+" -> number(num(left).add(num(right), Numbers.PRECISION));
