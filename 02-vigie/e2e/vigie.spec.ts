@@ -92,3 +92,20 @@ test("les pages tiennent sur mobile et en thème sombre", async ({ page }) => {
   await expect(page.getByRole("img", { name: /Latence moyenne/ })).toBeVisible();
   await shot(page, "vigie-mobile");
 });
+
+test("les infobulles de la page d'état ne débordent pas sur mobile", async ({ page }) => {
+  // Le texte le plus long possible sur chacun des trente jours, quel que soit le jour où ce test tourne.
+  const days = Array.from({ length: 30 }, () => ({ at: Date.UTC(2026, 8, 30), uptime: null }));
+  await page.route("**/api/status", (route) => route.fulfill({ json: { updatedAt: Date.now(), monitors: [{ name: "Boutique", state: "up", incidentSince: null, uptime: 1, days }] } }));
+  await page.setViewportSize({ width: 375, height: 760 });
+  await page.goto("/status");
+  const dates = page.getByRole("list", { name: "Disponibilité par jour" }).getByRole("listitem");
+  await expect(dates).toHaveCount(30);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  for (const i of [0, 7, 15, 23, 29]) {
+    await dates.nth(i).hover();
+    const box = (await dates.nth(i).locator("span").boundingBox())!;
+    expect(box.x, `jour ${i}`).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width, `jour ${i}`).toBeLessThanOrEqual(375);
+  }
+});

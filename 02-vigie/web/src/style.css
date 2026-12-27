@@ -124,4 +124,9 @@ dialog h2 { font-size: 1.4rem; margin-bottom: 1rem; }
   .monitors .recent { grid-row: 2; width: 120px; }
   .page-head > :first-child { width: 100%; }
   .incidents li { grid-template-columns: 1fr; }
+  /* Sur un écran étroit, l'infobulle s'aligne sur un bord de la frise : centrée sur son jour, elle sortirait de la page. */
+  .days { position: relative; }
+  .days li { position: static; }
+  .days li:nth-child(n) span { left: 0; right: auto; translate: 0; }
+  .days li:nth-child(n + 16) span { left: auto; right: 0; }
 }
