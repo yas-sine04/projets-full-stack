@@ -1,0 +1,27 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Équipe', ~{::main})}">
+<body>
+<main class="full">
+  <h1>Équipe</h1>
+  <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+  <div class="callout" role="status" th:if="${link}"><p>Transmettez ce lien à la personne invitée. Il sert une fois, pendant sept jours, et ne sera plus affiché.</p><p class="secret" th:text="${link}"></p></div>
+  <form class="filters" th:action="@{/equipe/invitation}" method="post">
+    <label>Rôle<select name="admin"><option value="false">Agent</option><option value="true">Administrateur</option></select></label>
+    <button class="primary">Créer un lien d'invitation</button>
+  </form>
+  <table>
+    <thead><tr><th scope="col">Nom</th><th scope="col">Adresse e-mail</th><th scope="col">Rôle</th><th scope="col">Accès</th></tr></thead>
+    <tbody>
+      <tr th:each="m : ${members}">
+        <td th:text="${m.name}"></td><td th:text="${m.email}"></td><td th:text="${m.admin ? 'Administrateur' : 'Agent'}"></td>
+        <td><span th:if="${m.id == me.id}">Vous</span>
+          <form th:unless="${m.id == me.id}" th:action="@{/equipe/{id}(id=${m.id})}" method="post">
+            <input type="hidden" name="active" th:value="${!m.active}">
+            <button th:text="${m.active ? 'Désactiver' : 'Réactiver'}" th:aria-label="${(m.active ? 'Désactiver ' : 'Réactiver ') + m.name}"></button>
+          </form></td>
+      </tr>
+    </tbody>
+  </table>
+</main>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(${ticket.subject}, ~{::main})}">
+<body>
+<main class="narrow wide">
+  <p class="org" th:text="${organisation.name}"></p>
+  <h1 th:text="${ticket.subject}"></h1>
+  <p>Demande n° <span th:text="${ticket.number}"></span>, <strong th:text="${ticket.status.name() == 'OPEN' ? 'en cours de traitement' : ticket.status.name() == 'WAITING' ? 'nous attendons votre réponse' : 'résolue'}"></strong></p>
+  <div class="callout" role="status" th:if="${created}">
+    <p><strong>Votre demande est enregistrée.</strong> Gardez l'adresse de cette page : c'est votre seul moyen de lire notre réponse. Ne la partagez pas, elle donne accès à l'échange.</p>
+  </div>
+  <section id="thread" class="thread" aria-label="Échange" th:hx-get="@{/suivi/{t}(t=${token})}" hx-trigger="every 20s" hx-select="#thread" hx-swap="outerHTML">
+    <article th:each="e : ${thread}" th:classappend="${e.kind.name() == 'REQUEST' ? 'mine' : 'theirs'}">
+      <p class="by"><strong th:text="${e.author}"></strong> <time th:text="${@show.moment(e.createdAt, organisation.zone)}"></time></p>
+      <p class="body" th:text="${e.body}"></p>
+    </article>
+  </section>
+  <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+  <form th:action="@{/suivi/{t}(t=${token})}" method="post">
+    <label>Ajouter un message<textarea name="body" rows="4" required maxlength="10000" th:text="${form.body}"></textarea></label>
+    <button class="primary">Envoyer</button>
+  </form>
+</main>
+</body>
+</html>

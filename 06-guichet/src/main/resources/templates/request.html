@@ -1,0 +1,19 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(${organisation.name}, ~{::main})}">
+<body>
+<main class="narrow wide">
+  <p class="org" th:text="${organisation.name}"></p>
+  <h1>Comment pouvons-nous vous aider ?</h1>
+  <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+  <form th:action="@{/o/{slug}(slug=${organisation.slug})}" method="post">
+    <div class="pair">
+      <label>Votre nom<input name="name" required maxlength="80" th:value="${form.name}" autocomplete="name"></label>
+      <label>Adresse e-mail<input name="email" type="email" required maxlength="254" th:value="${form.email}" autocomplete="email"></label>
+    </div>
+    <label>Sujet<input name="subject" required maxlength="150" th:value="${form.subject}"></label>
+    <label>Votre demande<textarea name="body" rows="8" required maxlength="10000" th:text="${form.body}"></textarea></label>
+    <button class="primary">Envoyer la demande</button>
+  </form>
+</main>
+</body>
+</html>

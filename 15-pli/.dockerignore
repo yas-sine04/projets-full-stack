@@ -1,0 +1,7 @@
+**/node_modules
+**/target
+server/src/main/resources/public
+e2e
+juge
+.env*
+tls

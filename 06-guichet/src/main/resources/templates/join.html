@@ -1,0 +1,16 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Invitation', ~{::main})}">
+<body>
+<main class="narrow">
+  <h1>Rejoindre l'équipe <span th:text="${organisation}"></span></h1>
+  <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+  <!-- Une adresse vide renvoie le formulaire à la page courante, donc à cette invitation. -->
+  <form th:action="@{''}" method="post">
+    <label>Votre nom<input name="name" required maxlength="80" th:value="${form.name}" autocomplete="name"></label>
+    <label>Adresse e-mail<input name="email" type="email" required maxlength="254" th:value="${form.email}" autocomplete="email"></label>
+    <label>Mot de passe<input name="password" type="password" required minlength="10" maxlength="72" autocomplete="new-password"><small>10 caractères au moins.</small></label>
+    <button class="primary">Rejoindre l'équipe</button>
+  </form>
+</main>
+</body>
+</html>

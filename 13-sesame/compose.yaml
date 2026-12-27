@@ -1,0 +1,30 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: sesame
+      POSTGRES_DB: sesame
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?à définir dans .env}
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sesame"]
+      interval: 3s
+      retries: 20
+  app:
+    build: .
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      SESAME_URL: ${SESAME_URL:-http://localhost:8090}
+      SESAME_KEY: ${SESAME_KEY:?à définir dans .env}
+      DATABASE_URL: jdbc:postgresql://db:5432/sesame
+      DATABASE_USER: sesame
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
+      DEMO_DATA: ${DEMO_DATA:-false}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    ports: ["8090:8090"]
+    restart: unless-stopped
+volumes:
+  db:

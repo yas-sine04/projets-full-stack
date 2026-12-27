@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:fragment="page(title, content)">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- htmx sans style ni code injectés : la politique de sécurité les interdit. -->
+  <meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false}'>
+  <title th:text="${title} + ' | Guichet'">Guichet</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" th:href="@{/style.css}">
+  <script defer th:src="@{/webjars/htmx.org/dist/htmx.min.js}"></script>
+</head>
+<body>
+  <header class="top" th:if="${me != null}">
+    <a class="brand" href="/demandes">Guichet</a>
+    <nav aria-label="Navigation principale">
+      <a href="/demandes">Demandes</a>
+      <a th:if="${me.admin}" href="/equipe">Équipe</a>
+      <a th:if="${me.admin}" href="/reglages">Réglages</a>
+    </nav>
+    <span th:text="${me.displayName}">Nom</span>
+    <form th:action="@{/deconnexion}" method="post"><button class="quiet">Se déconnecter</button></form>
+  </header>
+  <main th:replace="${content}"></main>
+</body>
+</html>

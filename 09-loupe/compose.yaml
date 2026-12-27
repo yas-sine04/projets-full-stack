@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: loupe
+      POSTGRES_DB: loupe
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?à définir dans .env}
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U loupe"]
+      interval: 3s
+      retries: 20
+  app:
+    build: .
+    # Recueille les programmes de lecture arrêtés de force.
+    init: true
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/loupe
+      DATABASE_USER: loupe
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
+      DEMO_DATA: ${DEMO_DATA:-false}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+      MAX_FILE_MEGABYTES: ${MAX_FILE_MEGABYTES:-50}
+    # Les fichiers d'origine et l'index. Seuls les fichiers sont à sauvegarder, avec la base.
+    volumes: ["files:/data"]
+    ports: ["8086:8086"]
+    restart: unless-stopped
+volumes:
+  db:
+  files:

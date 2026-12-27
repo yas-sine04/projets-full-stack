@@ -1,0 +1,47 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: pli
+      POSTGRES_DB: pli
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?à définir dans .env}
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pli"]
+      interval: 3s
+      retries: 20
+  app:
+    build: .
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/pli
+      DATABASE_USER: pli
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
+      MAIL_HOST: ${MAIL_HOST:-localhost}
+      DEMO_DATA: ${DEMO_DATA:-false}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      # Les mêmes ports dedans et dehors : ce sont eux que la page « Logiciels » indique.
+      SMTP_PORT: ${SMTP_PORT:-2525}
+      SUBMISSION_PORT: ${SUBMISSION_PORT:-2587}
+      SUBMISSIONS_PORT: ${SUBMISSIONS_PORT:-2465}
+      IMAP_PORT: ${IMAP_PORT:-2143}
+      IMAPS_PORT: ${IMAPS_PORT:-2993}
+      TLS_CERT: ${TLS_CERT:-}
+      TLS_KEY: ${TLS_KEY:-}
+      RELAY_HOST: ${RELAY_HOST:-}
+      RELAY_USER: ${RELAY_USER:-}
+      RELAY_PASSWORD: ${RELAY_PASSWORD:-}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+    volumes: ["./tls:/tls:ro"]
+    ports:
+      - "8092:8092"
+      - "${SMTP_PORT:-2525}:${SMTP_PORT:-2525}"
+      - "${SUBMISSION_PORT:-2587}:${SUBMISSION_PORT:-2587}"
+      - "${SUBMISSIONS_PORT:-2465}:${SUBMISSIONS_PORT:-2465}"
+      - "${IMAP_PORT:-2143}:${IMAP_PORT:-2143}"
+      - "${IMAPS_PORT:-2993}:${IMAPS_PORT:-2993}"
+    restart: unless-stopped
+volumes:
+  db:

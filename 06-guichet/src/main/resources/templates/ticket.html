@@ -1,0 +1,58 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('N° ' + ${ticket.number} + ' ' + ${ticket.subject}, ~{::main})}">
+<body>
+<main class="full ticket">
+  <div class="head">
+    <p><a href="/demandes">Toutes les demandes</a></p>
+    <h1><span class="number" th:text="${ticket.number}"></span> <span th:text="${ticket.subject}"></span></h1>
+    <p><span th:text="${ticket.requesterName}"></span>, <a th:href="'mailto:' + ${ticket.requesterEmail}" th:text="${ticket.requesterEmail}"></a></p>
+  </div>
+  <div class="talk">
+    <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+    <section id="thread" class="thread" aria-label="Échange" aria-live="polite" th:hx-get="@{/demandes/{n}(n=${ticket.number})}" hx-trigger="every 15s" hx-select="#thread" hx-swap="outerHTML">
+      <article th:each="e : ${thread}" th:class="${e.kind.name().toLowerCase()}">
+        <p class="by"><strong th:text="${e.author}"></strong> <span class="body" th:if="${e.kind.name() == 'EVENT'}" th:text="${e.body}"></span><em th:if="${e.kind.name() == 'NOTE'}">note interne</em> <time th:text="${@show.moment(e.createdAt, organisation.zone)}"></time></p>
+        <p class="body" th:unless="${e.kind.name() == 'EVENT'}" th:text="${e.body}"></p>
+      </article>
+      <!-- Dernier message affiché : le serveur refuse une réponse écrite sans avoir vu la suite. -->
+      <input type="hidden" name="lastSeen" form="reply" th:value="${lastSeen}">
+    </section>
+    <form id="reply" th:action="@{/demandes/{n}/reponse(n=${ticket.number})}" method="post">
+      <label>Répondre au demandeur<textarea name="body" rows="5" required maxlength="10000" th:text="${draft}"></textarea></label>
+      <div class="send">
+        <label>Ensuite<select name="next">
+          <option value="WAITING">Attendre sa réponse</option>
+          <option value="SOLVED">Marquer résolue</option>
+          <option value="OPEN">Garder à traiter</option>
+        </select></label>
+        <button class="primary">Envoyer la réponse</button>
+      </div>
+    </form>
+    <details>
+      <summary>Ajouter une note interne</summary>
+      <form th:action="@{/demandes/{n}/note(n=${ticket.number})}" method="post">
+        <label>Note visible de l'équipe seulement<textarea name="body" rows="3" required maxlength="10000"></textarea></label>
+        <button>Enregistrer la note</button>
+      </form>
+    </details>
+  </div>
+  <aside aria-label="Suivi" th:with="due=${ticket.nextDueAt()}">
+    <p class="due" th:if="${due != null}" th:classappend="${due.isBefore(now) ? 'late' : ''}">
+      <span th:text="${due.isBefore(now) ? 'En retard' : ticket.respondedAt == null and due.equals(ticket.responseDueAt) ? 'Première réponse avant' : 'À résoudre avant'}"></span>
+      <strong><time th:text="${@show.moment(due, organisation.zone)}"></time></strong>
+    </p>
+    <p class="due" th:unless="${due != null}"><span>Délai suspendu</span><strong th:text="${ticket.status.label}"></strong></p>
+    <form th:if="${ticket.assigneeId == null}" th:action="@{/demandes/{n}/prise(n=${ticket.number})}" method="post"><button class="primary">Prendre la demande</button></form>
+    <form th:action="@{/demandes/{n}(n=${ticket.number})}" method="post">
+      <input type="hidden" name="version" th:value="${ticket.version}">
+      <label>État<select name="status"><option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.label}" th:selected="${s == ticket.status}"></option></select></label>
+      <label>Priorité<select name="priority"><option th:each="p : ${priorities}" th:value="${p.name()}" th:text="${p.label}" th:selected="${p == ticket.priority}"></option></select></label>
+      <label>Responsable<select name="assignee"><option value="">Personne</option><option th:each="m : ${members}" th:value="${m.id}" th:text="${m.name}" th:selected="${m.id == ticket.assigneeId}"></option></select></label>
+      <button>Enregistrer</button>
+    </form>
+    <div class="callout" th:if="${link}"><p>Nouveau lien à transmettre au demandeur. Il ne sera plus affiché.</p><p class="secret" th:text="${link}"></p></div>
+    <form th:action="@{/demandes/{n}/lien(n=${ticket.number})}" method="post"><button class="quiet">Créer un nouveau lien de suivi</button></form>
+  </aside>
+</main>
+</body>
+</html>

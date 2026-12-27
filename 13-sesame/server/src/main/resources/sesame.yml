@@ -1,0 +1,26 @@
+# Tout se règle par variables d'environnement : voir le README.
+address: ${SESAME_URL:-http://localhost:8090}
+key: ${SESAME_KEY}
+trustProxy: ${TRUST_PROXY:-false}
+demo: ${DEMO_DATA:-false}
+adminEmail: "${ADMIN_EMAIL:-}"
+adminPassword: "${ADMIN_PASSWORD:-}"
+database:
+  driverClass: org.postgresql.Driver
+  url: ${DATABASE_URL:-jdbc:postgresql://localhost:5432/sesame}
+  user: ${DATABASE_USER:-sesame}
+  password: "${DATABASE_PASSWORD:-}"
+  maxSize: 16
+  minSize: 2
+  initialSize: 2
+  maxWaitForConnection: 5s
+  validationQuery: SELECT 1
+server:
+  applicationConnectors: [{ type: http, port: "${PORT:-8090}" }]
+  adminConnectors: []
+  requestLog: { appenders: [] }
+  gzip: { enabled: true }
+logging:
+  level: WARN
+  loggers: { fr.sesame: INFO }
+  appenders: [{ type: console, logFormat: "%d{yyyy-MM-dd HH:mm:ss} %-5level %logger{0} - %msg%n%rEx" }]

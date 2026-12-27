@@ -1,0 +1,284 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+
+jobs:
+  creneau:
+    runs-on: ubuntu-latest
+    services: &postgres
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 3s --health-retries 20
+    defaults: { run: { working-directory: 01-creneau } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci --prefix server && npm ci --prefix web && npm ci --prefix e2e
+      - run: npm run typecheck --prefix server && npm test --prefix server && npm run build --prefix server
+      - run: npm test --prefix web && npm run build --prefix web
+      - run: npx playwright install --with-deps chromium && npm test
+        working-directory: 01-creneau/e2e
+
+  vigie:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: 02-vigie } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-go@v5
+        with: { go-version-file: 02-vigie/go.mod, cache-dependency-path: 02-vigie/go.sum }
+      - run: npm ci --prefix web && npm ci --prefix e2e
+      - run: npm test --prefix web && npm run build --prefix web
+      - run: test -z "$(gofmt -l .)" && go vet ./... && go test -race ./...
+      - run: npx playwright install --with-deps chromium && npm test
+        working-directory: 02-vigie/e2e
+
+  atelier:
+    runs-on: ubuntu-latest
+    services: *postgres
+    defaults: { run: { working-directory: 03-atelier } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: python -m venv .venv && .venv/bin/pip install -e '.[dev]'
+        working-directory: 03-atelier/api
+      - run: .venv/bin/ruff check . && .venv/bin/ruff format --check . && .venv/bin/mypy && .venv/bin/pytest
+        working-directory: 03-atelier/api
+      - run: npm ci --prefix web && npm ci --prefix e2e
+      - run: npm test --prefix web && npm run build --prefix web
+      - run: npx playwright install --with-deps chromium && npm test
+        working-directory: 03-atelier/e2e
+
+  comptoir:
+    runs-on: ubuntu-latest
+    services: *postgres
+    defaults: { run: { working-directory: 04-comptoir } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: maven }
+      - run: npm ci --prefix web && npm ci --prefix e2e
+      - run: npm test --prefix web && npm run build --prefix web
+      - run: mvn -B verify
+        working-directory: 04-comptoir/server
+      - run: npx playwright install --with-deps chromium && npm test
+        working-directory: 04-comptoir/e2e
+
+  tournee:
+    runs-on: ubuntu-latest
+    services: *postgres
+    defaults: { run: { working-directory: 05-tournee } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: maven }
+      - run: npm ci --prefix web && npm ci --prefix e2e
+      # L'interface est compilée dans les ressources du serveur : à faire avant Maven.
+      - run: npm test --prefix web && npm run build --prefix web
+      - run: mvn -B verify
+        working-directory: 05-tournee/server
+      - run: npx playwright install --with-deps chromium && npm test
+        working-directory: 05-tournee/e2e
+
+  guichet:
+    runs-on: ubuntu-latest
+    services: *postgres
+    defaults: { run: { working-directory: 06-guichet } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: maven }
+      - run: mvn -B verify
+      - run: npm ci && npx playwright install --with-deps chromium && npm test
+        working-directory: 06-guichet/e2e
+
+  carreau:
+    runs-on: ubuntu-latest
+    services: *postgres
+    defaults: { run: { working-directory: 07-carreau } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: maven }
+      - run: npm ci --prefix web && npm ci --prefix e2e
+      # L'interface est compilée dans les ressources du serveur : à faire avant Maven.
+      - run: npm test --prefix web && npm run build --prefix web
+      - run: mvn -B verify
+        working-directory: 07-carreau/server
+      - run: npx playwright install --with-deps chromium && npm test
+        working-directory: 07-carreau/e2e
+
+  enclume:
+    runs-on: ubuntu-latest
+    services: *postgres
+    defaults: { run: { working-directory: 08-enclume } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: maven }
+      - run: npm ci --prefix web && npm ci --prefix e2e
+      # L'interface est compilée dans les ressources du serveur : à faire avant Maven.
+      - run: npm test --prefix web && npm run build --prefix web
+      - run: mvn -B verify
+        working-directory: 08-enclume
+      - run: npx playwright install --with-deps chromium && npm test
+        working-directory: 08-enclume/e2e
+
+  loupe:
+    runs-on: ubuntu-latest
+    services: *postgres
+    defaults: { run: { working-directory: 09-loupe } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: maven }
+      - run: npm ci --prefix web && npm ci --prefix e2e
+      # L'interface est compilée dans les ressources du serveur : à faire avant Maven.
+      - run: npm test --prefix web && npm run build --prefix web
+      - run: mvn -B verify
+        working-directory: 09-loupe/server
+      - run: npx playwright install --with-deps chromium && npm test
+        working-directory: 09-loupe/e2e
+  folio:
+    runs-on: ubuntu-latest
+    services: *postgres
+    defaults: { run: { working-directory: 10-folio } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: maven }
+      - run: npm ci --prefix web && npm ci --prefix e2e
+      # L'interface est compilée dans les ressources du serveur : à faire avant Maven.
+      - run: npm test --prefix web && npm run build --prefix web
+      - run: mvn -B verify
+        working-directory: 10-folio/server
+      - run: npx playwright install --with-deps chromium && npm test
+        working-directory: 10-folio/e2e
+  quai:
+    runs-on: ubuntu-latest
+    services: *postgres
+    defaults: { run: { working-directory: 11-quai } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: maven }
+      - run: npm ci --prefix web && npm ci --prefix e2e
+      # L'interface est compilée dans les ressources du serveur : à faire avant Maven.
+      - run: npm test --prefix web && npm run build --prefix web
+      - run: mvn -B verify
+        working-directory: 11-quai/server
+      - run: npx playwright install --with-deps chromium && npm test
+        working-directory: 11-quai/e2e
+  silo:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: 12-silo } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: maven }
+      - run: npm ci --prefix web && npm ci --prefix e2e
+      # L'interface est compilée dans les ressources du serveur : à faire avant Maven.
+      - run: npm test --prefix web && npm run build --prefix web
+      - run: mvn -B verify
+        working-directory: 12-silo/server
+      - run: npx playwright install --with-deps chromium && npm test
+        working-directory: 12-silo/e2e
+  sesame:
+    runs-on: ubuntu-latest
+    services: *postgres
+    defaults: { run: { working-directory: 13-sesame } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: maven }
+      - run: npm ci --prefix web && npm ci --prefix e2e && npm ci --prefix exemple
+      # L'interface est compilée dans les ressources du serveur : à faire avant Maven.
+      - run: npm test --prefix web && npm run build --prefix web
+      - run: mvn -B verify
+        working-directory: 13-sesame/server
+      - run: npx playwright install --with-deps chromium && npm test
+        working-directory: 13-sesame/e2e
+  pouls:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: 14-pouls } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: maven }
+      - run: npm ci --prefix web && npm ci --prefix e2e
+      # L'interface est compilée dans les ressources du serveur : à faire avant Maven.
+      - run: npm test --prefix web && npm run build --prefix web
+      - run: mvn -B verify
+        working-directory: 14-pouls/server
+      - run: npx playwright install --with-deps chromium && npm test
+        working-directory: 14-pouls/e2e
+  pli:
+    runs-on: ubuntu-latest
+    services: *postgres
+    defaults: { run: { working-directory: 15-pli } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: maven }
+      - run: npm ci --prefix web && npm ci --prefix e2e
+      # L'interface est compilée dans les ressources du serveur : à faire avant Maven.
+      - run: npm test --prefix web && npm run build --prefix web
+      - run: mvn -B verify
+        working-directory: 15-pli/server
+      - run: npx playwright install --with-deps chromium && npm test
+        working-directory: 15-pli/e2e
+  roque:
+    runs-on: ubuntu-latest
+    services: *postgres
+    defaults: { run: { working-directory: 16-roque } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: maven }
+      - run: npm ci --prefix web && npm ci --prefix e2e
+      # L'interface est compilée dans les ressources du serveur : à faire avant Maven.
+      - run: npm test --prefix web && npm run build --prefix web
+      - run: mvn -B verify
+        working-directory: 16-roque/server
+      - run: npx playwright install --with-deps chromium && npm test
+        working-directory: 16-roque/e2e

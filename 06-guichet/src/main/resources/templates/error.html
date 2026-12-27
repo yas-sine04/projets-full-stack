@@ -1,0 +1,10 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Erreur', ~{::main})}">
+<body>
+<main class="narrow" th:with="code=${status}">
+  <h1 th:text="${code == 404 ? 'Page introuvable' : code == 429 ? 'Trop de tentatives' : code == 403 ? 'Action refusée' : 'Un problème est survenu'}">Erreur</h1>
+  <p th:text="${code == 404 ? 'Ce lien est incomplet, ou il a été remplacé.' : code == 429 ? 'Attendez une minute, puis réessayez.' : code == 403 ? 'La page a peut-être expiré. Revenez en arrière, rechargez-la et recommencez.' : 'Réessayez dans un instant.'}"></p>
+  <p><a href="/">Revenir à l'accueil</a></p>
+</main>
+</body>
+</html>

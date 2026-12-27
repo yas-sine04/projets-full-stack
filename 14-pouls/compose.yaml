@@ -1,0 +1,14 @@
+services:
+  pouls:
+    build: .
+    environment:
+      POULS_PASSWORD: ${POULS_PASSWORD:?à définir dans .env}
+      POULS_RETENTION_DAYS: ${POULS_RETENTION_DAYS:-30}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+      DEMO_DATA: ${DEMO_DATA:-false}
+    volumes: ["donnees:/donnees"]
+    # Pour relever un programme qui tourne sur la machine hôte : http://host.docker.internal:PORT/metrics
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    ports: ["8091:8091"]
+    restart: unless-stopped
+volumes: { donnees: }

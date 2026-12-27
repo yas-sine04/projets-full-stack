@@ -1,0 +1,195 @@
+req_total
+req_total{inst="i1"}
+req_total{code!="200"}
+req_total{code=~"4..|5.."}
+req_total{code!~"4.."}
+{__name__=~"temp|entier"}
+{inst="i0",le=""}
+req_total{absent=""}
+inconnu
+rare
+rare offset 5m
+rare offset -3m
+rate(req_total[5m])
+rate(req_total[1m])
+rate(req_total[20s])
+increase(req_total[17m])
+increase(req_total[1h] offset 13m)
+irate(req_total[5m])
+delta(temp[10m])
+idelta(temp[10m])
+deriv(temp[10m])
+deriv(entier[10m])
+predict_linear(entier[30m], 3600)
+predict_linear(info[30m], 3600)
+changes(entier[10m])
+changes(temp[1h])
+resets(req_total[1h])
+avg_over_time(temp[10m])
+avg_over_time(entier[10m])
+min_over_time(temp[10m])
+max_over_time(temp[10m])
+sum_over_time(entier[13m])
+count_over_time(temp[7m])
+last_over_time(temp[7m])
+last_over_time(rare[20m])
+present_over_time(rare[3m])
+stddev_over_time(entier[10m])
+stdvar_over_time(entier[10m])
+stddev_over_time(temp[10m])
+quantile_over_time(0.9, entier[10m])
+quantile_over_time(0.3, temp[10m])
+quantile_over_time(1.5, entier[10m])
+quantile_over_time(-1, entier[10m])
+absent(inconnu{a="b",c=~"d"})
+absent(req_total)
+absent(inconnu{a="b",a="c"})
+absent(sum(inconnu{a="b"}))
+absent_over_time(rare[2m])
+absent_over_time(inconnu{z="1"}[5m])
+sum(rate(req_total[5m]))
+sum by (inst) (rate(req_total[5m]))
+sum without (inst) (rate(req_total[5m]))
+sum(req_total) by (code, nexistepas)
+avg by (zone) (temp)
+min by (zone) (temp)
+max(temp)
+count by (zone) (temp)
+count(inconnu)
+group by (code) (req_total)
+stddev by (code) (req_total)
+stdvar(entier)
+stddev(temp)
+quantile(0.4, req_total)
+quantile by (code) (0.95, req_total)
+topk(3, req_total)
+bottomk(2, req_total)
+topk by (inst) (1, req_total)
+topk(0, req_total)
+topk(2, temp)
+sort(req_total)
+sort_desc(req_total)
+histogram_quantile(0.9, rate(dur_bucket[5m]))
+histogram_quantile(0.5, sum by (le) (rate(dur_bucket[10m])))
+histogram_quantile(0.99, dur_bucket)
+histogram_quantile(0, dur_bucket)
+histogram_quantile(1, dur_bucket)
+histogram_quantile(1.1, dur_bucket)
+histogram_quantile(0.5, dur_bucket{le!="+Inf"})
+histogram_quantile(0.5, dur_bucket{le=~"0.1|[+]Inf"})
+abs(entier)
+ceil(temp)
+floor(temp / 3)
+round(temp)
+round(temp, 0.1)
+round(entier, 5)
+sqrt(entier)
+exp(entier)
+ln(abs(entier))
+log2(req_total)
+log10(req_total)
+sgn(entier)
+clamp(entier, -2, 2)
+clamp(entier, 2, -2)
+clamp_min(temp, 20)
+clamp_max(temp, 20)
+clamp_max(temp, NaN)
+scalar(entier)
+scalar(req_total)
+vector(3)
+vector(scalar(entier))
+time()
+pi()
+timestamp(temp)
+timestamp(temp + 1)
+timestamp(rare)
+hour()
+minute(vector(time()))
+day_of_week()
+day_of_month()
+day_of_year()
+days_in_month()
+month()
+year()
+label_replace(temp, "i", "n$1", "inst", "i(.*)")
+label_replace(temp, "i", "${1}x", "inst", "i(.*)")
+label_replace(temp, "i", "x", "inst", "nope")
+label_replace(temp, "zone", "", "zone", ".*")
+label_replace(temp, "inst", "meme", "inst", ".*")
+label_join(temp, "deux", "-", "zone", "inst")
+temp + 1
+1 - temp
+temp * 2 / 3
+temp % 7
+-temp
+-entier ^ 2
+2 ^ entier
+2 ^ 3 ^ 2
+-2 ^ 2
+1 + 2 * 3
+entier / 0
+7 % -3
+entier % 0
+temp > 20
+20 < temp
+temp > bool 20
+temp == temp
+temp != temp
+1 > bool 2
+entier >= 0
+entier <= bool 0
+1 > 2
+temp + on(inst) info
+temp * on(inst) group_left(version) info
+info * on(inst) group_right(version) temp
+temp * on(inst) group_left() info
+req_total * on(inst) info
+req_total * on(inst) group_left(version) info
+req_total / ignoring(code) group_left sum without(code) (req_total)
+req_total{code="500"} / ignoring(code) req_total{code="200"}
+req_total{code="500"} / req_total{code="200"}
+req_total > on(inst) group_left info
+temp > on(inst) info
+temp > bool on(inst) info
+temp > ignoring(zone) info
+sum by (inst) (req_total) > bool sum by (inst) (dur_bucket)
+sum by (inst) (rate(req_total{code="500"}[5m])) / sum by (inst) (rate(req_total[5m]))
+temp and on(inst) info{version="v0"}
+temp unless on(inst) info{version="v0"}
+temp or info
+info or temp
+temp and temp > 20
+req_total or on(inst) temp
+vector(1) or vector(2)
+temp atan2 on(inst) info
+rate(req_total[5m]) > 0.5 and rate(req_total[5m]) < 2
+max_over_time(rate(req_total[5m])[30m:1m])
+avg_over_time(temp[30m:5m])
+sum_over_time(sum(temp)[10m:])
+rate(req_total[5m:15s])
+max_over_time((temp > 20)[20m:1m])
+max_over_time(vector(time())[10m:1m])
+min_over_time(sum(rate(req_total[1m]))[20m:30s] offset 7m)
+absent_over_time((entier > 100)[10m:1m])
+rate(req_total)
+sum(req_total[5m])
+req_total[5m]
+entier[3m] offset 10m
+"texte"
+sum by (inst) (req_total
+req_total{code=~"("}
+{a=""}
+foo(req_total)
+rate(req_total[5m]) + rate(req_total[5m]
+req_total and 1
+1 and 2
+topk("a", req_total)
+req_total{code="200}
+temp +
+sum(sum by (inst) (temp)) without (inst)
+0x1F
+1e3
+.5
+Inf - Inf
+5m
+increase(req_total[1h30m])

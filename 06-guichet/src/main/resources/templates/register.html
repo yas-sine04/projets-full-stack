@@ -1,0 +1,17 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Ouvrir un guichet', ~{::main})}">
+<body>
+<main class="narrow">
+  <h1>Ouvrir un guichet</h1>
+  <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+  <form th:action="@{/inscription}" method="post">
+    <label>Nom de l'organisation<input name="organisation" required maxlength="80" th:value="${form.organisation}" autocomplete="organization"></label>
+    <label>Votre nom<input name="name" required maxlength="80" th:value="${form.name}" autocomplete="name"></label>
+    <label>Adresse e-mail<input name="email" type="email" required maxlength="254" th:value="${form.email}" autocomplete="email"></label>
+    <label>Mot de passe<input name="password" type="password" required minlength="10" maxlength="72" autocomplete="new-password"><small>10 caractères au moins.</small></label>
+    <button class="primary">Ouvrir le guichet</button>
+  </form>
+  <p><a href="/connexion">J'ai déjà un compte</a></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,17 @@
+services:
+  silo:
+    build: .
+    environment:
+      SILO_ROOT_KEY: ${SILO_ROOT_KEY:?à définir dans .env}
+      SILO_ROOT_SECRET: ${SILO_ROOT_SECRET:?à définir dans .env}
+      SILO_DISKS: /disques/1,/disques/2,/disques/3,/disques/4,/disques/5,/disques/6
+      SILO_PARITY: ${SILO_PARITY:-2}
+      SILO_DOMAIN: ${SILO_DOMAIN:-}
+      SILO_RESERVE_MB: ${SILO_RESERVE_MB:-512}
+      DEMO_DATA: ${DEMO_DATA:-false}
+    # Six volumes du même disque ne protègent d'aucune panne : en vrai, un dossier par disque physique,
+    # par exemple /mnt/disque1:/disques/1, appartenant à l'utilisateur 1000.
+    volumes: ["d1:/disques/1", "d2:/disques/2", "d3:/disques/3", "d4:/disques/4", "d5:/disques/5", "d6:/disques/6"]
+    ports: ["8089:8089"]
+    restart: unless-stopped
+volumes: { d1: , d2: , d3: , d4: , d5: , d6: }

@@ -1,0 +1,35 @@
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.egg-info/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+test-results/
+playwright-report/
+.env
+*.db
+*.db-shm
+*.db-wal
+02-vigie/e2e/.tmp-*
+02-vigie/vigie
+# go:embed exige que le dossier existe, même avant la compilation de l'interface.
+!02-vigie/web/dist/
+02-vigie/web/dist/*
+!02-vigie/web/dist/.gitkeep
+target/
+# Interface compilée dans les ressources du serveur Quarkus.
+05-tournee/server/src/main/resources/META-INF/resources/
+# Interface compilée dans les ressources de Carreau.
+07-carreau/server/src/main/resources/public/
+08-enclume/server/src/main/resources/public/
+09-loupe/server/src/main/resources/public/
+10-folio/server/src/main/resources/public/
+11-quai/server/src/main/resources/public/
+12-silo/server/src/main/resources/public/
+13-sesame/server/src/main/resources/public/
+14-pouls/server/src/main/resources/public/
+15-pli/server/src/main/resources/public/
+15-pli/tls/
+16-roque/server/src/main/resources/public/

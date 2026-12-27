@@ -1,0 +1,7 @@
+comptoir:
+  payment-window: 15m
+  expiry-check: 1h # les tests déclenchent eux-mêmes l'expiration
+  webhook-secret: secret-de-test-suffisamment-long
+  payment-simulator: true
+  attempts-per-minute: 1000
+  bcrypt-cost: 4 # minimum autorisé, pour des tests rapides

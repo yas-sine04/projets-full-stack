@@ -1,0 +1,37 @@
+spring:
+  application.name: comptoir
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USER}
+    password: ${DATABASE_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: validate # le schéma appartient à Flyway ; Hibernate vérifie seulement la concordance
+    properties.hibernate.jdbc.time_zone: UTC
+  session:
+    timeout: 7d
+    jdbc.initialize-schema: never
+  web.resources.static-locations: ${WEB_LOCATION:classpath:/static/}
+  jackson.deserialization.fail-on-unknown-properties: true
+server:
+  port: ${PORT:8081}
+  shutdown: graceful
+  forward-headers-strategy: ${FORWARD_HEADERS:none}
+  servlet.session.cookie:
+    name: comptoir_session
+    http-only: true
+    same-site: lax
+    max-age: 7d
+management:
+  endpoints.web.exposure.include: health
+comptoir:
+  # Durée pendant laquelle le stock d'une commande impayée reste réservé.
+  payment-window: ${PAYMENT_WINDOW:15m}
+  expiry-check: ${EXPIRY_CHECK:10s}
+  webhook-secret: ${WEBHOOK_SECRET}
+  # Remplace le prestataire de paiement par une page de simulation. Jamais en production.
+  payment-simulator: ${PAYMENT_SIMULATOR:false}
+  admin-email: ${ADMIN_EMAIL:}
+  admin-password: ${ADMIN_PASSWORD:}
+  demo-data: ${DEMO_DATA:false}
+logging.charset.console: UTF-8

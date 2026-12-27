@@ -1,0 +1,29 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: tournee
+      POSTGRES_DB: tournee
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?à définir dans .env}
+    volumes: ["data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tournee"]
+      interval: 3s
+      retries: 20
+  app:
+    build: .
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/tournee
+      DATABASE_USER: tournee
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
+      DEMO_DATA: ${DEMO_DATA:-false}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      SOLVER_THREADS: ${SOLVER_THREADS:-0}
+    ports: ["8082:8082"]
+    # Laisse aux calculs en cours le temps d'enregistrer leur meilleur résultat.
+    stop_grace_period: 20s
+    restart: unless-stopped
+volumes:
+  data:

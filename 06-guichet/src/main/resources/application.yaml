@@ -1,0 +1,31 @@
+spring:
+  application.name: guichet
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USER}
+    password: ${DATABASE_PASSWORD:}
+    # L'application travaille sous un rôle sans privilège, soumis à l'isolation entre organisations.
+    hikari.connection-init-sql: SET ROLE guichet_app
+  # Les migrations passent par leur propre connexion, sous le rôle propriétaire.
+  flyway:
+    url: ${spring.datasource.url}
+    user: ${spring.datasource.username}
+    password: ${spring.datasource.password}
+  session:
+    timeout: 12h
+    jdbc.initialize-schema: never
+server:
+  port: ${PORT:8083}
+  shutdown: graceful
+  forward-headers-strategy: ${FORWARD_HEADERS:none}
+  servlet.session.cookie:
+    name: guichet_session
+    http-only: true
+    same-site: lax
+management:
+  endpoints.web.exposure.include: health
+guichet:
+  attempts-per-minute: ${ATTEMPTS_PER_MINUTE:10}
+  bcrypt-cost: 12
+  demo-data: ${DEMO_DATA:false}
+logging.charset.console: UTF-8

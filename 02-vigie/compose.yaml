@@ -1,0 +1,14 @@
+services:
+  app:
+    build: .
+    environment:
+      VIGIE_PASSWORD: ${VIGIE_PASSWORD:?à définir dans .env}
+      VIGIE_SECURE_COOKIE: ${VIGIE_SECURE_COOKIE:-false}
+      VIGIE_ALLOW_PRIVATE: ${VIGIE_ALLOW_PRIVATE:-false}
+      VIGIE_WEBHOOK_URL: ${VIGIE_WEBHOOK_URL:-}
+      VIGIE_WEBHOOK_SECRET: ${VIGIE_WEBHOOK_SECRET:-}
+    volumes: ["data:/data"]
+    ports: ["8080:8080"]
+    restart: unless-stopped
+volumes:
+  data:

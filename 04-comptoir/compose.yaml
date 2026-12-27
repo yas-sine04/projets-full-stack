@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: comptoir
+      POSTGRES_DB: comptoir
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?à définir dans .env}
+    volumes: ["data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U comptoir"]
+      interval: 3s
+      retries: 20
+  app:
+    build: .
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/comptoir
+      DATABASE_USER: comptoir
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:?à définir dans .env}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?à définir dans .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?à définir dans .env}
+      PAYMENT_WINDOW: ${PAYMENT_WINDOW:-15m}
+      PAYMENT_SIMULATOR: ${PAYMENT_SIMULATOR:-false}
+      DEMO_DATA: ${DEMO_DATA:-false}
+      FORWARD_HEADERS: ${FORWARD_HEADERS:-none}
+    ports: ["8081:8081"]
+    restart: unless-stopped
+volumes:
+  data:

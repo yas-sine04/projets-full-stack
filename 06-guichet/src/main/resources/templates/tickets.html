@@ -1,0 +1,47 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Demandes', ~{::main})}">
+<body>
+<main class="full">
+  <div class="head">
+    <h1>Demandes</h1>
+    <p>Formulaire à donner à vos clients : <a th:href="@{/o/{s}(s=${organisation.slug})}" th:text="@{/o/{s}(s=${organisation.slug})}"></a></p>
+  </div>
+  <!-- Sans JavaScript, le bouton suffit ; avec htmx, la liste suit la saisie. -->
+  <form class="filters" method="get" action="/demandes" hx-get="/demandes" hx-target="#results" hx-select="#results" hx-swap="outerHTML" hx-push-url="true" hx-trigger="input delay:300ms, submit" hx-sync="this:replace">
+    <label>Rechercher<input type="search" name="q" maxlength="200" th:value="${q}" placeholder="Mots, nom ou n°"></label>
+    <label>État<select name="etat">
+      <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.label}" th:selected="${s.name() == etat}"></option>
+      <option value="toutes" th:selected="${etat == 'toutes'}">Toutes</option>
+    </select></label>
+    <label>Responsable<select name="pour">
+      <option value="">Tout le monde</option>
+      <option value="moi" th:selected="${pour == 'moi'}">Moi</option>
+      <option value="personne" th:selected="${pour == 'personne'}">Personne</option>
+    </select></label>
+    <button>Filtrer</button>
+  </form>
+  <section id="results" aria-label="Résultats" th:hx-get="@{/demandes(etat=${etat},pour=${pour},q=${q},page=${results.page})}" hx-trigger="every 20s" hx-select="#results" hx-swap="outerHTML">
+    <p class="counts"><strong th:text="${counts.open}"></strong> à traiter, <strong th:text="${counts.unassigned}"></strong> sans responsable, <span th:classappend="${counts.late > 0 ? 'late' : ''}"><strong th:text="${counts.late}"></strong> en retard</span></p>
+    <p class="empty" th:if="${results.total == 0}">Aucune demande ne correspond.</p>
+    <table th:if="${results.total > 0}">
+      <thead><tr><th scope="col">N°</th><th scope="col">Demande</th><th scope="col">Priorité</th><th scope="col">Responsable</th><th scope="col">À traiter avant</th></tr></thead>
+      <tbody>
+        <tr th:each="t : ${results.tickets}" th:with="due=${t.nextDueAt()}" th:classappend="${due != null and due.isBefore(now) ? 'is-late' : ''}">
+          <td class="number" th:text="${t.number}"></td>
+          <td class="what"><a th:href="@{/demandes/{n}(n=${t.number})}" th:text="${t.subject}"></a><small th:text="${t.requesterName}"></small></td>
+          <td><span th:class="'priority ' + ${t.priority.name().toLowerCase()}" th:text="${t.priority.label}"></span></td>
+          <td class="assignee" th:text="${t.assigneeName ?: 'Personne'}"></td>
+          <td th:if="${due != null}"><span th:if="${due.isBefore(now)}" class="late">En retard, </span><time th:text="${@show.moment(due, organisation.zone)}"></time></td>
+          <td th:unless="${due != null}" th:text="${t.status.label}"></td>
+        </tr>
+      </tbody>
+    </table>
+    <nav class="pager" aria-label="Pages" th:if="${results.pages > 1}">
+      <a class="button" th:if="${results.page > 0}" th:href="@{/demandes(etat=${etat},pour=${pour},q=${q},page=${results.page - 1})}">Précédente</a>
+      <span th:text="'Page ' + ${results.page + 1} + ' sur ' + ${results.pages}"></span>
+      <a class="button" th:if="${results.page + 1 < results.pages}" th:href="@{/demandes(etat=${etat},pour=${pour},q=${q},page=${results.page + 1})}">Suivante</a>
+    </nav>
+  </section>
+</main>
+</body>
+</html>

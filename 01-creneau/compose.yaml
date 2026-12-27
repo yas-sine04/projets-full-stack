@@ -1,0 +1,27 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: creneau
+      POSTGRES_DB: creneau
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?à définir dans .env}
+    volumes: ["data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U creneau"]
+      interval: 3s
+      retries: 20
+  app:
+    build: .
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgres://creneau:${POSTGRES_PASSWORD}@db:5432/creneau
+      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:3001}
+      TIME_ZONE: ${TIME_ZONE:-Europe/Paris}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?à définir dans .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?à définir dans .env}
+    ports: ["3001:3001"]
+    restart: unless-stopped
+volumes:
+  data:

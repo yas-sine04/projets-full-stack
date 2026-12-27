@@ -1,0 +1,3 @@
+guichet:
+  attempts-per-minute: 100000
+  bcrypt-cost: 4 # minimum autorisé, pour des tests rapides

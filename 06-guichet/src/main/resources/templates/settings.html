@@ -1,0 +1,36 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Réglages', ~{::main})}">
+<body>
+<main class="full settings">
+  <h1>Réglages</h1>
+  <p>Les délais ne courent que pendant vos heures d'ouverture. Un changement s'applique aux prochaines demandes, pas aux échéances déjà fixées.</p>
+  <p class="callout" role="status" th:if="${saved}">Réglages enregistrés.</p>
+  <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+  <form th:action="@{/reglages}" method="post">
+    <fieldset>
+      <legend>Heures d'ouverture</legend>
+      <p class="hint">Laissez vide un jour fermé. Minuit en fin de journée s'écrit 24:00.</p>
+      <div class="hours" th:each="d : ${days}" th:with="name=${@show.day(d)}" role="group" th:aria-label="${name}">
+        <span th:text="${name}"></span>
+        <label>Ouverture<input th:name="'opens-' + ${d}" th:value="${fields['opens-' + d]}" size="5" maxlength="5" inputmode="numeric"></label>
+        <label>Fermeture<input th:name="'closes-' + ${d}" th:value="${fields['closes-' + d]}" size="5" maxlength="5" inputmode="numeric"></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Délais promis, en heures ouvrées</legend>
+      <div class="hours" th:each="p : ${priorities}" role="group" th:aria-label="${p.label}">
+        <span th:text="${p.label}"></span>
+        <label>Première réponse<input th:name="'response-' + ${p}" th:value="${fields['response-' + p]}" size="5" maxlength="6" inputmode="decimal" required></label>
+        <label>Résolution<input th:name="'resolution-' + ${p}" th:value="${fields['resolution-' + p]}" size="5" maxlength="6" inputmode="decimal" required></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Calendrier</legend>
+      <label>Fuseau horaire<select name="zone"><option th:each="z : ${zones}" th:value="${z}" th:text="${z}" th:selected="${z == fields['zone']}"></option></select></label>
+      <label>Jours de fermeture<textarea name="holidays" rows="5" th:text="${fields['holidays']}"></textarea><small>Une date par ligne, par exemple 2026-12-25.</small></label>
+    </fieldset>
+    <button class="primary">Enregistrer les réglages</button>
+  </form>
+</main>
+</body>
+</html>
